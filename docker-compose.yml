@@ -27,7 +27,7 @@ services:
     depends_on:
       - prometheus
     restart: unless-stopped
-    
+
   aiops-detector:
     build: ./aiops-detector
     container_name: aiops-detector
@@ -37,4 +37,6 @@ services:
       - PROMETHEUS_URL=http://prometheus:9090/api/v1/query
       - SCRAPE_INTERVAL=5
       - BASELINE_SAMPLES=12
+      - ALERT_WEBHOOK_URL=${ALERT_WEBHOOK_URL:-}
+      - ALERT_COOLDOWN_SECONDS=${ALERT_COOLDOWN_SECONDS:-60}
     restart: unless-stopped

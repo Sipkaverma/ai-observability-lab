@@ -7,6 +7,34 @@ from sklearn.ensemble import IsolationForest
 PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "http://localhost:9090/api/v1/query")
 SCRAPE_INTERVAL = int(os.getenv("SCRAPE_INTERVAL", "5"))
 BASELINE_SAMPLES = int(os.getenv("BASELINE_SAMPLES", "12"))
+ALERT_WEBHOOK_URL = os.getenv("ALERT_WEBHOOK_URL", "").strip()
+ALERT_COOLDOWN_SECONDS = int(os.getenv("ALERT_COOLDOWN_SECONDS", "60"))
+
+last_alert_sent_at = 0.0
+
+def send_webhook_alert(cpu, errors, score):
+    global last_alert_sent_at
+    if not ALERT_WEBHOOK_URL:
+        return
+    now = time.monotonic()
+    if now - last_alert_sent_at < ALERT_COOLDOWN_SECONDS:
+        return
+
+    payload = {
+        "service": "aiops-detector",
+        "status": "ALERT",
+        "cpu_rate": cpu,
+        "error_5xx_rate": errors,
+        "score": score,
+        # Discord/Slack-compatible fallback text:
+        "content": f"[ALERT - ANOMALY DETECTED] CPU={cpu:.6f} 5xx={errors:.6f} Score={score:.4f}",
+    }
+    try:
+        resp = requests.post(ALERT_WEBHOOK_URL, json=payload, timeout=3)
+        resp.raise_for_status()
+        last_alert_sent_at = now
+    except Exception as e:
+        print(f"[WARN] Webhook delivery failed: {e}")
 
 def fetch_metric(query):
     try:
@@ -50,6 +78,7 @@ try:
 
         if prediction == -1:
             print(f"[ALERT - ANOMALY DETECTED] CPU: {current[0]:.6f} | 5xx Errors: {current[1]:.6f} | Score: {score:.4f}")
+            send_webhook_alert(current[0], current[1], float(score))
         else:
             print(f"[OK] Normal | CPU: {current[0]:.6f} | 5xx Errors: {current[1]:.6f} | Score: {score:.4f}")
 
