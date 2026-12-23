@@ -4,7 +4,7 @@ An end-to-end containerized AIOps pipeline that monitors a FastAPI microservice 
 
 ## Architecture
 
-
+![flow diagram](mermaid-diagram-2026-12-23-093248.png)
 
 ## Tech Stack
 * **Microservice:** FastAPI (`target-app`) with `prometheus-fastapi-instrumentator`
@@ -56,10 +56,10 @@ docker compose up -d --build
 ## Screenshots
 
 ### Grafana Live Dashboard (RPS, 5xx Errors, CPU Spike)
-![Grafana Dashboard](docs/grafana-dashboard.png)
+![Grafana Dashboard](image.png)
 
 ### Containerized Anomaly Detection Logs
-![Anomaly Alert Logs](docs/anomaly-alert.png)
+![Anomaly Alert Logs](image-1.png)
 
 ### Prometheus Target Health
-![Prometheus Targets](docs/prometheus-targets.png)
+![Prometheus Targets](image-2.png)
