@@ -27,3 +27,14 @@ services:
     depends_on:
       - prometheus
     restart: unless-stopped
+    
+  aiops-detector:
+    build: ./aiops-detector
+    container_name: aiops-detector
+    depends_on:
+      - prometheus
+    environment:
+      - PROMETHEUS_URL=http://prometheus:9090/api/v1/query
+      - SCRAPE_INTERVAL=5
+      - BASELINE_SAMPLES=12
+    restart: unless-stopped

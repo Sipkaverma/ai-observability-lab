@@ -1,11 +1,12 @@
+import os
 import time
 import requests
 import numpy as np
 from sklearn.ensemble import IsolationForest
 
-PROMETHEUS_URL = "http://localhost:9090/api/v1/query"
-SCRAPE_INTERVAL = 5  # seconds
-BASELINE_SAMPLES = 12  # ~1 minute of baseline data
+PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "http://localhost:9090/api/v1/query")
+SCRAPE_INTERVAL = int(os.getenv("SCRAPE_INTERVAL", "5"))
+BASELINE_SAMPLES = int(os.getenv("BASELINE_SAMPLES", "12"))
 
 def fetch_metric(query):
     try:
